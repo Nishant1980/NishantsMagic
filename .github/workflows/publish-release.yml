@@ -1,0 +1,34 @@
+name: Publish v1.0 release
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-release.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download NishantsMagic.exe from Drive backup
+        run: |
+          pip install gdown
+          gdown 1WXG9HsJBJAJA-VQcFSHglp5Dy9-aWj0p -O NishantsMagic.exe
+          file NishantsMagic.exe
+          echo "56c95ca0874ef9950904b21ee030c71b0edbe8f2a2c09c4ca613c5cdd5382ee8  NishantsMagic.exe" | sha256sum -c -
+      - name: Create release if missing
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view v1.0 --repo ${{ github.repository }} >/dev/null 2>&1; then
+            echo "Release v1.0 already exists"
+          else
+            gh release create v1.0 NishantsMagic.exe \
+              --title "v1.0" \
+              --notes "Nishant's Magic, Windows PC utility by MorgenSegen Technologies Pvt Ltd." \
+              --repo ${{ github.repository }}
+          fi
